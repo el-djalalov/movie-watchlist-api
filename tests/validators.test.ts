@@ -170,8 +170,10 @@ describe( 'Movie Validators', () => {
       };
       const result = createMovieSchema.safeParse( data );
       expect( result.success ).toBe( true );
-      expect( result.data.releaseYear ).toBe( 1999 );
-      expect( result.data.runtime ).toBe( 136 );
+      if ( result.success ) {
+        expect( result.data.releaseYear ).toBe( 1999 );
+        expect( result.data.runtime ).toBe( 136 );
+      }
     } );
   } );
 

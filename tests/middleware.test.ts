@@ -1,5 +1,32 @@
 import { describe, it, expect, vi } from 'vitest';
+import type { Request, Response, NextFunction } from 'express';
 import { AppError, errorMiddleware, notFoundHandler } from '../src/middleware/errorMiddleware.js';
+
+/**
+ * Create type-safe mock Express objects for testing
+ * These utilities provide properly typed mocks that satisfy Express interfaces
+ */
+function createMockRequest( overrides: Partial<Request> = {} ): Request {
+  return {
+    originalUrl: '/',
+    ...overrides
+  } as Request;
+}
+
+function createMockResponse(): Response & {
+  status: ReturnType<typeof vi.fn>;
+  json: ReturnType<typeof vi.fn>;
+} {
+  const res = {
+    status: vi.fn().mockReturnThis(),
+    json: vi.fn()
+  };
+  return res as Response & typeof res;
+}
+
+function createMockNext(): NextFunction & ReturnType<typeof vi.fn> {
+  return vi.fn() as NextFunction & ReturnType<typeof vi.fn>;
+}
 
 describe( 'Error Middleware', () => {
   describe( 'AppError', () => {
@@ -29,17 +56,17 @@ describe( 'Error Middleware', () => {
 
   describe( 'notFoundHandler', () => {
     it( 'should call next with AppError', () => {
-      const req = { originalUrl: '/test/path' };
-      const res = {};
-      const next = vi.fn();
+      const req = createMockRequest( { originalUrl: '/test/path' } );
+      const res = createMockResponse();
+      const next = createMockNext();
 
       notFoundHandler( req, res, next );
 
       expect( next ).toHaveBeenCalledOnce();
-      const error = next.mock.calls[0][0];
-      expect( error ).toBeInstanceOf( AppError );
-      expect( error.statusCode ).toBe( 404 );
-      expect( error.message ).toContain( '/test/path' );
+      const calledArg = next.mock.calls[0]?.[0] as AppError;
+      expect( calledArg ).toBeInstanceOf( AppError );
+      expect( calledArg.statusCode ).toBe( 404 );
+      expect( calledArg.message ).toContain( '/test/path' );
     } );
   } );
 
@@ -49,12 +76,9 @@ describe( 'Error Middleware', () => {
       process.env.NODE_ENV = 'development';
 
       const err = new AppError( 'Test error', 400 );
-      const req = {};
-      const res = {
-        status: vi.fn().mockReturnThis(),
-        json: vi.fn()
-      };
-      const next = vi.fn();
+      const req = createMockRequest();
+      const res = createMockResponse();
+      const next = createMockNext();
 
       errorMiddleware( err, req, res, next );
 
@@ -75,12 +99,9 @@ describe( 'Error Middleware', () => {
       process.env.NODE_ENV = 'production';
 
       const err = new AppError( 'User-friendly message', 400 );
-      const req = {};
-      const res = {
-        status: vi.fn().mockReturnThis(),
-        json: vi.fn()
-      };
-      const next = vi.fn();
+      const req = createMockRequest();
+      const res = createMockResponse();
+      const next = createMockNext();
 
       errorMiddleware( err, req, res, next );
 
@@ -98,14 +119,10 @@ describe( 'Error Middleware', () => {
       process.env.NODE_ENV = 'production';
 
       const err = new Error( 'Internal implementation detail' );
-      const req = {};
-      const res = {
-        status: vi.fn().mockReturnThis(),
-        json: vi.fn()
-      };
-      const next = vi.fn();
+      const req = createMockRequest();
+      const res = createMockResponse();
+      const next = createMockNext();
 
-      // Spy on console.error
       const consoleSpy = vi.spyOn( console, 'error' ).mockImplementation( () => {} );
 
       errorMiddleware( err, req, res, next );
@@ -122,12 +139,9 @@ describe( 'Error Middleware', () => {
 
     it( 'should default to 500 status code if not set', () => {
       const err = new Error( 'Generic error' );
-      const req = {};
-      const res = {
-        status: vi.fn().mockReturnThis(),
-        json: vi.fn()
-      };
-      const next = vi.fn();
+      const req = createMockRequest();
+      const res = createMockResponse();
+      const next = createMockNext();
 
       errorMiddleware( err, req, res, next );
 

@@ -1,7 +1,8 @@
-import swaggerJsdoc from 'swagger-jsdoc';
+import swaggerJsdoc, { type Options } from 'swagger-jsdoc';
 import swaggerUi from 'swagger-ui-express';
+import type { Application, Request, Response } from 'express';
 
-const options = {
+const options: Options = {
   definition: {
     openapi: '3.0.0',
     info: {
@@ -86,12 +87,12 @@ const options = {
       { name: 'Watchlist', description: 'Watchlist management endpoints' }
     ]
   },
-  apis: ['./src/routes/*.js']
+  apis: ['./src/routes/*.ts']
 };
 
 const swaggerSpec = swaggerJsdoc( options );
 
-export const setupSwagger = ( app ) => {
+export const setupSwagger = ( app: Application ): void => {
   // Swagger UI
   app.use( '/api-docs', swaggerUi.serve, swaggerUi.setup( swaggerSpec, {
     customCss: '.swagger-ui .topbar { display: none }',
@@ -99,7 +100,7 @@ export const setupSwagger = ( app ) => {
   } ) );
 
   // JSON spec endpoint
-  app.get( '/api-docs.json', ( req, res ) => {
+  app.get( '/api-docs.json', ( _req: Request, res: Response ) => {
     res.setHeader( 'Content-Type', 'application/json' );
     res.send( swaggerSpec );
   } );

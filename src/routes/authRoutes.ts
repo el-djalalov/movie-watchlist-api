@@ -1,13 +1,10 @@
-import express from 'express';
-
-// Controllers
+import express, { type Router } from 'express';
 import { register, login, logout } from '../controllers/authController.js';
-// Middleware & Validators
 import { validateReq } from '../middleware/validateReq.js';
 import { authLimiter } from '../middleware/rateLimiter.js';
 import { registerSchema, loginSchema } from '../validators/authValidators.js';
 
-const router = express.Router();
+const router: Router = express.Router();
 
 /**
  * @swagger
@@ -28,22 +25,17 @@ const router = express.Router();
  *             properties:
  *               name:
  *                 type: string
- *                 minLength: 2
- *                 maxLength: 100
  *               email:
  *                 type: string
  *                 format: email
  *               password:
  *                 type: string
  *                 minLength: 8
- *                 description: Must contain uppercase, lowercase, and number
  *     responses:
  *       201:
  *         description: User registered successfully
  *       400:
  *         description: Validation error
- *       409:
- *         description: Email already exists
  */
 router.post( '/register', authLimiter, validateReq( registerSchema ), register );
 
@@ -70,11 +62,9 @@ router.post( '/register', authLimiter, validateReq( registerSchema ), register )
  *                 type: string
  *     responses:
  *       200:
- *         description: Login successful, returns JWT token
+ *         description: Login successful
  *       401:
  *         description: Invalid credentials
- *       429:
- *         description: Too many login attempts
  */
 router.post( '/login', authLimiter, validateReq( loginSchema ), login );
 
